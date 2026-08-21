@@ -2,10 +2,12 @@ import { useState } from "react";
 import Layout from "./layouts/Layout";
 import MovieList from "./components/MovieList";
 import AddMovieForm from "./components/AddMovieForm";
+import FilterBar from "./components/FilterBar";
 import moviesData from "./data/movies";
 
 export default function App() {
   const [movies, setMovies] = useState(moviesData);
+  const [filter, setFilter] = useState("all");
 
   // Task 2
   const handleToggleWatched = (id) => {
@@ -30,12 +32,30 @@ export default function App() {
     setMovies([...movies, newMovie]);
   };
 
+  // Task 5
+  const filteredMovies = movies.filter((movie) => {
+    if (filter === "watched") {
+      return movie.watched;
+    }
+
+    if (filter === "unwatched") {
+      return !movie.watched;
+    }
+
+    return true;
+  });
+
   return (
     <Layout>
       <AddMovieForm onAddMovie={handleAddMovie} />
 
+      <FilterBar
+        currentFilter={filter}
+        onChangeFilter={setFilter}
+      />
+
       <MovieList
-        movies={movies}
+        movies={filteredMovies}
         onToggleWatched={handleToggleWatched}
         onDeleteMovie={handleDeleteMovie}
       />
