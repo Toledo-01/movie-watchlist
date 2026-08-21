@@ -1,18 +1,27 @@
-import MovieCard from './MovieCard';
+import MovieCard from "./MovieCard";
 
-export default function MovieList({ movies, onToggleWatched, onDeleteMovie }) {
-  if (!movies || movies.length === 0) {
-    return <p style={{ color: '#666', textAlign: 'center' }}>No movies found in this view.</p>;
-  }
-
+export default function MovieList({
+  // TODO: destructure props — movies
+  movies,
+   onToggleWatched,
+    onDeleteMovie,
+}) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+      {/* TODO: map — iterate over movies and render a <MovieCard /> for each.
+          Pass the movie fields as props. Remember to include a unique key. */}
       {movies.map((movie) => (
-        <MovieCard
+       <MovieCard
           key={movie.id}
-          movie={movie}
+          title={movie.title}
+          poster={movie.poster}
+          year={movie.year}
+          genre={movie.genre}
+          rating={movie.rating}
+          watched={movie.watched}
           onToggleWatched={onToggleWatched}
-          onDeleteMovie={onDeleteMovie}
+           onDeleteMovie={onDeleteMovie}
+          id={movie.id}
         />
       ))}
     </div>

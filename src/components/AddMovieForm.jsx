@@ -10,7 +10,7 @@ const AddMovieForm = ({ onAddMovie }) => {
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    // Prevent submission if title is empty
+    
     if (!title.trim()) return;
 
     onAddMovie({
@@ -23,7 +23,7 @@ const AddMovieForm = ({ onAddMovie }) => {
       watched: false,
     });
 
-    // TODO: reset all inputs back to their initial values
+   
     setTitle("");
     setPoster("");
     setGenre("");
