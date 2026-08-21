@@ -3,6 +3,7 @@ import Layout from "./layouts/Layout";
 import MovieList from "./components/MovieList";
 import AddMovieForm from "./components/AddMovieForm";
 import FilterBar from "./components/FilterBar";
+import SummaryBar from "./components/SummaryBar";
 import moviesData from "./data/movies";
 
 export default function App() {
@@ -48,6 +49,9 @@ export default function App() {
   return (
     <Layout>
       <AddMovieForm onAddMovie={handleAddMovie} />
+
+     
+      <SummaryBar movies={movies} />
 
       <FilterBar
         currentFilter={filter}
