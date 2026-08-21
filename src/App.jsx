@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Layout from "./layouts/Layout";
 import MovieList from "./components/MovieList";
+import AddMovieForm from "./components/AddMovieForm";
 import moviesData from "./data/movies";
 
 export default function App() {
@@ -24,8 +25,15 @@ export default function App() {
     );
   };
 
+  // Task 4
+  const handleAddMovie = (newMovie) => {
+    setMovies([...movies, newMovie]);
+  };
+
   return (
     <Layout>
+      <AddMovieForm onAddMovie={handleAddMovie} />
+
       <MovieList
         movies={movies}
         onToggleWatched={handleToggleWatched}
