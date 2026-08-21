@@ -7,6 +7,7 @@ export default function MovieCard({
   rating,
   watched,
   onToggleWatched,
+  onDeleteMovie,
 }) {
   return (
     <div className="card bg-base-100 shadow-xl">
@@ -50,6 +51,11 @@ export default function MovieCard({
             Unwatched
           </button>
         )}
+         <button
+           onClick={() => onDeleteMovie(id)}
+           className="btn btn-error btn-sm">
+        🗑 Delete
+       </button>
         {/* TODO: conditional — if watched, show "Watched ✓" (badge badge-success);
             otherwise show "Unwatched" (badge badge-ghost) */}
       </div>

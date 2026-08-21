@@ -4,6 +4,7 @@ export default function MovieList({
   // TODO: destructure props — movies
   movies,
    onToggleWatched,
+    onDeleteMovie,
 }) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
@@ -19,6 +20,7 @@ export default function MovieList({
           rating={movie.rating}
           watched={movie.watched}
           onToggleWatched={onToggleWatched}
+           onDeleteMovie={onDeleteMovie}
           id={movie.id}
         />
       ))}
