@@ -18,6 +18,11 @@ export default function App() {
   localStorage.setItem("movies", JSON.stringify(movies));
 }, [movies]);
 
+    //Task 2 Lab-4
+  useEffect(() => {
+  document.title = `Movie Watchlist (${movies.length})`;
+}, [movies.length]);
+
   // Task 2
   const handleToggleWatched = (id) => {
     setMovies(
