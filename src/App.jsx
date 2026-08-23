@@ -4,32 +4,74 @@ import MovieList from "./components/MovieList";
 import AddMovieForm from "./components/AddMovieForm";
 import FilterBar from "./components/FilterBar";
 import SummaryBar from "./components/SummaryBar";
+import SearchBar from "./components/SearchBar";
+import SearchResults from "./components/SearchResults";
 import moviesData from "./data/movies";
+import { searchMovies, toWatchlistMovie } from "./api/tmdb";
 
-   //Task 1 Lab-4
+// Task 1 Lab-4
 export default function App() {
- const [movies, setMovies] = useState(() => {
-  const saved = localStorage.getItem("movies");
-  return saved ? JSON.parse(saved) : moviesData;
-});
+
+  const [movies, setMovies] = useState(() => {
+    const saved = localStorage.getItem("movies");
+    return saved ? JSON.parse(saved) : moviesData;
+  });
+
+  const [filter, setFilter] = useState(() => {
+    return localStorage.getItem("filter") || "all";
+  });
+
   
-const [filter, setFilter] = useState(() => {
-  return localStorage.getItem("filter") || "all";
-});
+  const [results, setResults] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  
+  useEffect(() => {
+    if (!searchTerm) return; // don't fetch on empty search
+
+    let isCancelled = false;
+
+    const fetchResults = async () => {
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        const movies = await searchMovies(searchTerm);
+
+        if (!isCancelled) setResults(movies);
+      } catch (err) {
+        if (!isCancelled) {
+          setError("Failed to fetch movies. Try again.");
+        }
+      } finally {
+        if (!isCancelled) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    fetchResults();
+
+    return () => {
+      isCancelled = true; // ignore stale response if user searches again
+    };
+  }, [searchTerm]);
 
   useEffect(() => {
-  localStorage.setItem("movies", JSON.stringify(movies));
-}, [movies]);
+    localStorage.setItem("movies", JSON.stringify(movies));
+  }, [movies]);
 
-    //Task 2 Lab-4
+  // Task 2 Lab-4
   useEffect(() => {
-  document.title = `Movie Watchlist (${movies.length})`;
-}, [movies.length]);
+    document.title = `Movie Watchlist (${movies.length})`;
+  }, [movies.length]);
 
-    // Task 3 Lab-4
+  // Task 3 Lab-4
   useEffect(() => {
-  localStorage.setItem("filter", filter);
-}, [filter]);
+    localStorage.setItem("filter", filter);
+  }, [filter]);
 
   // Task 2
   const handleToggleWatched = (id) => {
@@ -55,12 +97,21 @@ const [filter, setFilter] = useState(() => {
   };
 
 
-    // Task 4 Lab-4
+  const handleAddFromSearch = (tmdbMovie) => {
+    // Avoid adding duplicates
+    if (movies.some((m) => m.id === tmdbMovie.id)) return;
+
+    const watchlistMovie = toWatchlistMovie(tmdbMovie);
+
+    setMovies([...movies, watchlistMovie]);
+  };
+
+  // Task 4 Lab-4
   const handleClearAll = () => {
-  if (confirm("Clear your entire watchlist? This cannot be undone.")) {
-    setMovies([]);
-  }
-};
+    if (confirm("Clear your entire watchlist? This cannot be undone.")) {
+      setMovies([]);
+    }
+  };
 
   // Task 5
   const filteredMovies = movies.filter((movie) => {
@@ -77,22 +128,25 @@ const [filter, setFilter] = useState(() => {
 
   return (
     <Layout>
+
       <AddMovieForm onAddMovie={handleAddMovie} />
-     
-    <SummaryBar movies={movies} />
+
+      <SummaryBar movies={movies} />
 
       <div className="flex items-center gap-2 mb-4">
+
         <FilterBar
           currentFilter={filter}
           onChangeFilter={setFilter}
         />
-      <button
-        className="bg-slate-800 hover:bg-slate-700 text-white font-semibold px-4 py-2 rounded-lg shadow-md transition"
-        onClick={handleClearAll}
-      >
-        Clear All
-      </button>
-      
+
+        <button
+          className="bg-slate-800 hover:bg-slate-700 text-white font-semibold px-4 py-2 rounded-lg shadow-md transition"
+          onClick={handleClearAll}
+        >
+          Clear All
+        </button>
+
       </div>
 
       <MovieList
@@ -100,6 +154,7 @@ const [filter, setFilter] = useState(() => {
         onToggleWatched={handleToggleWatched}
         onDeleteMovie={handleDeleteMovie}
       />
+
     </Layout>
   );
 }
