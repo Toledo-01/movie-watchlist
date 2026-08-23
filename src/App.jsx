@@ -12,7 +12,10 @@ export default function App() {
   const saved = localStorage.getItem("movies");
   return saved ? JSON.parse(saved) : moviesData;
 });
-  const [filter, setFilter] = useState("all");
+  
+const [filter, setFilter] = useState(() => {
+  return localStorage.getItem("filter") || "all";
+});
 
   useEffect(() => {
   localStorage.setItem("movies", JSON.stringify(movies));
@@ -22,6 +25,11 @@ export default function App() {
   useEffect(() => {
   document.title = `Movie Watchlist (${movies.length})`;
 }, [movies.length]);
+
+    // Task 3 Lab-4
+  useEffect(() => {
+  localStorage.setItem("filter", filter);
+}, [filter]);
 
   // Task 2
   const handleToggleWatched = (id) => {
