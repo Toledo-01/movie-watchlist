@@ -54,6 +54,14 @@ const [filter, setFilter] = useState(() => {
     setMovies([...movies, newMovie]);
   };
 
+
+    // Task 4 Lab-4
+  const handleClearAll = () => {
+  if (confirm("Clear your entire watchlist? This cannot be undone.")) {
+    setMovies([]);
+  }
+};
+
   // Task 5
   const filteredMovies = movies.filter((movie) => {
     if (filter === "watched") {
@@ -70,14 +78,22 @@ const [filter, setFilter] = useState(() => {
   return (
     <Layout>
       <AddMovieForm onAddMovie={handleAddMovie} />
-
      
-      <SummaryBar movies={movies} />
+    <SummaryBar movies={movies} />
 
-      <FilterBar
-        currentFilter={filter}
-        onChangeFilter={setFilter}
-      />
+      <div className="flex items-center gap-2 mb-4">
+        <FilterBar
+          currentFilter={filter}
+          onChangeFilter={setFilter}
+        />
+      <button
+        className="bg-slate-800 hover:bg-slate-700 text-white font-semibold px-4 py-2 rounded-lg shadow-md transition"
+        onClick={handleClearAll}
+      >
+        Clear All
+      </button>
+      
+      </div>
 
       <MovieList
         movies={filteredMovies}
