@@ -11,7 +11,6 @@ import { searchMovies, toWatchlistMovie } from "./api/tmdb";
 
 // Task 1 Lab-4
 export default function App() {
-
   const [movies, setMovies] = useState(() => {
     const saved = localStorage.getItem("movies");
     return saved ? JSON.parse(saved) : moviesData;
@@ -21,15 +20,15 @@ export default function App() {
     return localStorage.getItem("filter") || "all";
   });
 
-  
+  //  state — for TMDB search
   const [results, setResults] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  
+  // TMDB search effect
   useEffect(() => {
-    if (!searchTerm) return; // don't fetch on empty search
+    if (!searchTerm) return;
 
     let isCancelled = false;
 
@@ -40,7 +39,9 @@ export default function App() {
       try {
         const movies = await searchMovies(searchTerm);
 
-        if (!isCancelled) setResults(movies);
+        if (!isCancelled) {
+          setResults(movies);
+        }
       } catch (err) {
         if (!isCancelled) {
           setError("Failed to fetch movies. Try again.");
@@ -55,7 +56,7 @@ export default function App() {
     fetchResults();
 
     return () => {
-      isCancelled = true; // ignore stale response if user searches again
+      isCancelled = true;
     };
   }, [searchTerm]);
 
@@ -96,9 +97,9 @@ export default function App() {
     setMovies([...movies, newMovie]);
   };
 
-
+  //  Add TMDB movie to watchlist
   const handleAddFromSearch = (tmdbMovie) => {
-    // Avoid adding duplicates
+   
     if (movies.some((m) => m.id === tmdbMovie.id)) return;
 
     const watchlistMovie = toWatchlistMovie(tmdbMovie);
@@ -129,12 +130,22 @@ export default function App() {
   return (
     <Layout>
 
+     
+      <SearchBar
+        onSearch={setSearchTerm} />
+
+      <SearchResults
+        results={results}
+        onAdd={handleAddFromSearch}
+        isLoading={isLoading}
+        error={error}
+      />
+
       <AddMovieForm onAddMovie={handleAddMovie} />
 
       <SummaryBar movies={movies} />
 
       <div className="flex items-center gap-2 mb-4">
-
         <FilterBar
           currentFilter={filter}
           onChangeFilter={setFilter}
@@ -146,7 +157,6 @@ export default function App() {
         >
           Clear All
         </button>
-
       </div>
 
       <MovieList
